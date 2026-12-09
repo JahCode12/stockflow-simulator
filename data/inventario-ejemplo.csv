@@ -1,0 +1,11 @@
+sku,nombre,categoria,stock_actual,demanda_diaria,lead_time_dias,costo_unitario
+FID-101,Fideos spaghetti 500 g,Abarrotes,320,25,6,0.85
+ATU-102,Atún en aceite 170 g,Conservas,45,14,8,1.60
+LEJ-103,Lejía tradicional 1 L,Limpieza,210,9,5,0.75
+YOG-104,Yogurt fresa 1 L,Lácteos,60,22,2,1.45
+CAF-105,Café instantáneo 200 g,Bebidas,38,4,12,5.90
+JAB-106,Jabón de tocador x3,Cuidado personal,95,11,7,2.10
+GAS-107,Gaseosa cola 1.5 L,Bebidas,180,35,3,1.25
+"SAL-108","Sal de mesa yodada, 1 kg",Abarrotes,400,10,4,0.40
+CHO-109,Chocolate de taza 90 g,Snacks,12,6,9,0.95
+HAR-110,Harina preparada 1 kg,Abarrotes,140,13,10,1.30

@@ -1,0 +1,12 @@
+sku,nombre,categoria,stock_actual,demanda_diaria,lead_time_dias,costo_unitario
+INV-001,Producto correcto,Abarrotes,100,10,5,2.50
+INV-002,,Limpieza,50,5,3,1.20
+INV-001,SKU repetido,Abarrotes,80,8,4,1.00
+INV-004,Stock negativo,Bebidas,-5,10,3,0.90
+INV-005,Demanda cero,Snacks,40,0,5,1.10
+INV-006,Lead time decimal,Lácteos,30,6,2.5,1.75
+INV-007,Lead time cero,Lácteos,30,6,0,1.75
+INV-008,Costo cero,Conservas,25,3,7,0
+INV-009,Stock con texto,Abarrotes,abc,4,6,2.00
+INV-010,Costo con coma decimal,Abarrotes,60,5,4,"3,50"
+INV-011,Fila incompleta,Abarrotes,60

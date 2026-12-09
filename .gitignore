@@ -1,0 +1,24 @@
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/
+.idea/
+*.swp
+
+# Dependencias / builds (no se usan en v1.0, por si acaso)
+node_modules/
+dist/
+
+# Vercel y variables de entorno / secretos
+.vercel/
+.env
+.env.*
+
+# Logs
+*.log
+
+# Configuración local de Claude Code
+.claude/

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="StockFlow: simulador de reposición de inventario (stock de seguridad, punto de reorden y pedido sugerido).">
+  <title>StockFlow · Simulador de reposición de inventario</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">▲▼</span>
+        <div>
+          <h1 class="brand-name">StockFlow <span class="badge-version">v1.0</span></h1>
+          <p class="brand-tagline">Simulador de reposición de inventario</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <noscript>
+      <p class="banner banner-error">StockFlow necesita JavaScript activado para funcionar.</p>
+    </noscript>
+
+    <!-- Banner de mensajes (errores, éxito, info) -->
+    <div id="banner" class="banner" role="alert" aria-live="assertive" tabindex="-1" hidden>
+      <div class="banner-body">
+        <p class="banner-title" id="banner-title"></p>
+        <ul class="banner-list" id="banner-list"></ul>
+      </div>
+      <button type="button" class="banner-close" id="banner-close" aria-label="Cerrar mensaje">×</button>
+    </div>
+
+    <!-- 1. Datos -->
+    <section class="panel" aria-labelledby="h-datos">
+      <h2 id="h-datos" class="panel-title"><span class="step">1</span> Datos de inventario</h2>
+
+      <div class="grid-3">
+        <article class="card">
+          <h3 class="card-title">Lote ficticio</h3>
+          <p class="card-text">8 SKUs de <em>Distribuidora Los Andes (ficticia)</em> con casos críticos, por reordenar y saludables.</p>
+          <button type="button" class="btn btn-secondary" id="btn-demo">Cargar lote ficticio (8 SKUs)</button>
+        </article>
+
+        <article class="card">
+          <h3 class="card-title">Importar CSV</h3>
+          <p class="card-text">Columnas: <code>sku,nombre,categoria,stock_actual,demanda_diaria,lead_time_dias,costo_unitario</code></p>
+          <label class="file-label" for="csv-input">
+            <span class="btn btn-secondary">Seleccionar archivo .csv</span>
+            <input type="file" id="csv-input" accept=".csv,text/csv" class="visually-hidden">
+          </label>
+          <p class="card-hint">
+            Ejemplos:
+            <a href="data/inventario-ejemplo.csv" download>válido</a> ·
+            <a href="data/inventario-invalido.csv" download>con errores</a>
+          </p>
+        </article>
+
+        <article class="card card-form">
+          <h3 class="card-title">Agregar producto</h3>
+          <form id="product-form" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="f-sku">SKU</label>
+                <input id="f-sku" name="sku" type="text" maxlength="30" autocomplete="off" placeholder="ACE-010">
+              </div>
+              <div class="field">
+                <label for="f-categoria">Categoría</label>
+                <input id="f-categoria" name="categoria" type="text" maxlength="40" autocomplete="off" placeholder="Abarrotes">
+              </div>
+              <div class="field field-wide">
+                <label for="f-nombre">Nombre</label>
+                <input id="f-nombre" name="nombre" type="text" maxlength="80" autocomplete="off" placeholder="Aceite de oliva 500 ml">
+              </div>
+              <div class="field">
+                <label for="f-stock">Stock actual (u)</label>
+                <input id="f-stock" name="stock_actual" type="text" inputmode="decimal" autocomplete="off" placeholder="120">
+              </div>
+              <div class="field">
+                <label for="f-demanda">Demanda diaria (u)</label>
+                <input id="f-demanda" name="demanda_diaria" type="text" inputmode="decimal" autocomplete="off" placeholder="15">
+              </div>
+              <div class="field">
+                <label for="f-lead">Lead time (días)</label>
+                <input id="f-lead" name="lead_time_dias" type="text" inputmode="numeric" autocomplete="off" placeholder="5">
+              </div>
+              <div class="field">
+                <label for="f-costo">Costo unitario (USD)</label>
+                <input id="f-costo" name="costo_unitario" type="text" inputmode="decimal" autocomplete="off" placeholder="3.50">
+              </div>
+            </div>
+            <button type="submit" class="btn btn-secondary">Agregar al listado</button>
+          </form>
+        </article>
+      </div>
+    </section>
+
+    <!-- 2. Política -->
+    <section class="panel" aria-labelledby="h-politica">
+      <h2 id="h-politica" class="panel-title"><span class="step">2</span> Política de inventario</h2>
+      <form id="policy-form" class="policy" onsubmit="return false;">
+        <div class="field">
+          <label for="sel-ss">Nivel de stock de seguridad</label>
+          <select id="sel-ss">
+            <option value="0.10">10% del consumo en lead time</option>
+            <option value="0.25" selected>25% del consumo en lead time</option>
+            <option value="0.50">50% del consumo en lead time</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sel-horizonte">Horizonte de cobertura objetivo</label>
+          <select id="sel-horizonte">
+            <option value="15">15 días</option>
+            <option value="30" selected>30 días</option>
+            <option value="45">45 días</option>
+          </select>
+        </div>
+      </form>
+    </section>
+
+    <!-- 3. Listado -->
+    <section class="panel" aria-labelledby="h-listado">
+      <div class="panel-head">
+        <h2 id="h-listado" class="panel-title"><span class="step">3</span> Listado cargado <span class="count" id="inv-count">(0)</span></h2>
+        <button type="button" class="btn btn-ghost" id="btn-clear">Vaciar listado</button>
+      </div>
+      <div class="table-wrap">
+        <table class="table table-inventory">
+          <caption class="visually-hidden">Productos cargados para la simulación</caption>
+          <thead>
+            <tr>
+              <th scope="col">SKU</th>
+              <th scope="col">Nombre</th>
+              <th scope="col">Categoría</th>
+              <th scope="col" class="num">Stock</th>
+              <th scope="col" class="num">Demanda/día</th>
+              <th scope="col" class="num">Lead time</th>
+              <th scope="col" class="num">Costo unit.</th>
+              <th scope="col"><span class="visually-hidden">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody id="inv-body"></tbody>
+        </table>
+      </div>
+
+      <div class="run-bar">
+        <button type="button" class="btn btn-primary btn-lg" id="btn-run">Ejecutar simulación de reposición</button>
+      </div>
+    </section>
+
+    <!-- 4. Resultados -->
+    <section class="panel" id="results" aria-labelledby="h-resultados" hidden>
+      <h2 id="h-resultados" class="panel-title"><span class="step">4</span> Resultados</h2>
+      <p class="policy-caption" id="policy-caption"></p>
+
+      <ul class="kpis" aria-label="Indicadores clave">
+        <li class="kpi">
+          <span class="kpi-label">SKUs evaluados</span>
+          <span class="kpi-value" id="kpi-skus">0</span>
+        </li>
+        <li class="kpi kpi-danger">
+          <span class="kpi-label">SKUs en estado Crítico</span>
+          <span class="kpi-value" id="kpi-criticos">0</span>
+        </li>
+        <li class="kpi">
+          <span class="kpi-label">Unidades totales a pedir</span>
+          <span class="kpi-value" id="kpi-unidades">0</span>
+        </li>
+        <li class="kpi kpi-accent">
+          <span class="kpi-label">Inversión estimada (USD)</span>
+          <span class="kpi-value" id="kpi-inversion">$0.00</span>
+        </li>
+      </ul>
+
+      <div class="table-wrap">
+        <table class="table table-results">
+          <caption class="visually-hidden">Resultados por SKU ordenados por urgencia</caption>
+          <thead>
+            <tr>
+              <th scope="col">Estado</th>
+              <th scope="col">SKU</th>
+              <th scope="col">Nombre</th>
+              <th scope="col" class="num">Stock</th>
+              <th scope="col" class="num" title="Demanda diaria × lead time">Consumo LT</th>
+              <th scope="col" class="num" title="Stock de seguridad">SS</th>
+              <th scope="col" class="num" title="Punto de reorden">ROP</th>
+              <th scope="col" class="num">Cobertura (días)</th>
+              <th scope="col" class="num">Pedido sugerido</th>
+              <th scope="col" class="num">Costo estimado</th>
+              <th scope="col"><span class="visually-hidden">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody id="res-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>StockFlow v1.0 · Datos 100% ficticios · Todo se procesa en tu navegador, nada se envía a servidores.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
