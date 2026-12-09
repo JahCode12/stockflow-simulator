@@ -15,7 +15,7 @@
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">▲▼</span>
         <div>
-          <h1 class="brand-name">StockFlow <span class="badge-version">v1.0</span></h1>
+          <h1 class="brand-name">StockFlow <span class="badge-version">v2.0</span></h1>
           <p class="brand-tagline">Simulador de reposición de inventario</p>
         </div>
       </div>
@@ -103,7 +103,7 @@
     <!-- 2. Política -->
     <section class="panel" aria-labelledby="h-politica">
       <h2 id="h-politica" class="panel-title"><span class="step">2</span> Política de inventario</h2>
-      <form id="policy-form" class="policy" onsubmit="return false;">
+      <form id="policy-form" class="policy" novalidate>
         <div class="field">
           <label for="sel-ss">Nivel de stock de seguridad</label>
           <select id="sel-ss">
@@ -119,6 +119,12 @@
             <option value="30" selected>30 días</option>
             <option value="45">45 días</option>
           </select>
+        </div>
+        <div class="field">
+          <label for="inp-budget">Presupuesto máximo disponible (USD) <span class="optional">opcional</span></label>
+          <input id="inp-budget" name="presupuesto" type="text" inputmode="decimal" autocomplete="off"
+                 placeholder="Sin límite" aria-describedby="budget-hint">
+          <small class="hint" id="budget-hint">Vacío = sin límite. Si la inversión ideal lo supera, se asigna por urgencia.</small>
         </div>
       </form>
     </section>
@@ -168,14 +174,36 @@
           <span class="kpi-value" id="kpi-criticos">0</span>
         </li>
         <li class="kpi">
-          <span class="kpi-label">Unidades totales a pedir</span>
+          <span class="kpi-label">Unidades totales a pedir (aprobadas)</span>
           <span class="kpi-value" id="kpi-unidades">0</span>
+          <span class="kpi-sub" id="kpi-unidades-sub"></span>
         </li>
         <li class="kpi kpi-accent">
-          <span class="kpi-label">Inversión estimada (USD)</span>
+          <span class="kpi-label">Inversión estimada (aprobada, USD)</span>
           <span class="kpi-value" id="kpi-inversion">$0.00</span>
+          <span class="kpi-sub" id="kpi-inversion-sub"></span>
         </li>
       </ul>
+
+      <!-- Comparación ideal vs. aprobado según presupuesto -->
+      <section class="budget" id="budget-summary" aria-labelledby="h-budget">
+        <h3 class="budget-title" id="h-budget">Presupuesto</h3>
+        <p class="budget-status" id="budget-status"></p>
+        <div class="budget-bar" id="budget-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Porcentaje del presupuesto usado" hidden>
+          <span class="budget-bar-fill" id="budget-bar-fill"></span>
+        </div>
+        <dl class="budget-grid" id="budget-grid"></dl>
+      </section>
+
+      <div class="results-toolbar">
+        <div class="filters" role="group" aria-label="Filtrar resultados por estado" id="filters">
+          <button type="button" class="chip" data-filter="Todos" aria-pressed="true">Todos <span class="chip-count">0</span></button>
+          <button type="button" class="chip chip-critico" data-filter="Crítico" aria-pressed="false">Crítico <span class="chip-count">0</span></button>
+          <button type="button" class="chip chip-reordenar" data-filter="Reordenar" aria-pressed="false">Reordenar <span class="chip-count">0</span></button>
+          <button type="button" class="chip chip-saludable" data-filter="Saludable" aria-pressed="false">Saludable <span class="chip-count">0</span></button>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-export">Exportar orden de compra (.csv)</button>
+      </div>
 
       <div class="table-wrap">
         <table class="table table-results">
@@ -191,7 +219,9 @@
               <th scope="col" class="num" title="Punto de reorden">ROP</th>
               <th scope="col" class="num">Cobertura (días)</th>
               <th scope="col" class="num">Pedido sugerido</th>
-              <th scope="col" class="num">Costo estimado</th>
+              <th scope="col" class="num">Pedido aprobado</th>
+              <th scope="col" class="num" title="Pedido sugerido × costo unitario">Costo ideal</th>
+              <th scope="col" class="num" title="Pedido aprobado × costo unitario">Subtotal aprobado</th>
               <th scope="col"><span class="visually-hidden">Acciones</span></th>
             </tr>
           </thead>
@@ -203,7 +233,7 @@
 
   <footer class="site-footer">
     <div class="container">
-      <p>StockFlow v1.0 · Datos 100% ficticios · Todo se procesa en tu navegador, nada se envía a servidores.</p>
+      <p>StockFlow v2.0 ·Datos 100% ficticios · Todo se procesa en tu navegador, nada se envía a servidores.</p>
     </div>
   </footer>
 

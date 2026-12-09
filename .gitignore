@@ -22,3 +22,6 @@ dist/
 
 # Configuración local de Claude Code
 .claude/
+
+# Órdenes de compra exportadas desde la app (archivos generados)
+orden-compra-*.csv
